@@ -1,0 +1,17 @@
+.{
+    .name = .gabriel_android,
+    .version = "0.2.0",
+    .fingerprint = 0x9c36ca3f91fb6725,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        .gabriel = .{
+            .url = "https://github.com/ForgeAndroid/GABRIEL/archive/95e42752dc34f18ef99e65c760b253482b328f9e.tar.gz",
+            .hash = "N-V-__8AANO9sgGoDF9Kyqr99yAPoDYCEWFR_OAVO2G1bNnt",
+        },
+        .bionic = .{
+            .url = "https://github.com/ForgeAndroid/zig-bionic/archive/dbf800406ee540033c23afb840c79ba105fa5f4a.tar.gz",
+            .hash = "bionic-0.1.0-jdu72_03qgDE6lV1FFLzqw7VdBk1SC8x2T7yV82Us0nn",
+        },
+    },
+    .paths = .{ "build.zig", "build.zig.zon", "android", "LICENSE" },
+}

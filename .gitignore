@@ -1,0 +1,7 @@
+.zig-cache/
+zig-out/
+zig-pkg/
+.keys/
+*.apk
+*.pk8
+*.der
