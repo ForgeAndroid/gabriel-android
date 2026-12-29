@@ -25,5 +25,5 @@
             .hash = "N-V-__8AALpfPAAqO9ZXMpFx8kF-dEICoFzU4dDtb9EVpp2d",
         },
     },
-    .paths = .{ "build.zig", "build.zig.zon", "android", "tools", "LICENSE", "NOTICE" },
+    .paths = .{ "build.zig", "build.zig.zon", "android", "tools", "README.md", "LICENSE", "NOTICE" },
 }
