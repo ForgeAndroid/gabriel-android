@@ -4,6 +4,7 @@ const Path = Build.LazyPath;
 const Abi = enum { arm64, x86_64 };
 const sdk = "29";
 const name = "gabriel";
+const package = "dev.forgeandroid.gabriel";
 
 pub fn build(b: *Build) !void {
     const abi = b.option(Abi, "abi", "Android CPU (default arm64)") orelse .arm64;
@@ -13,7 +14,10 @@ pub fn build(b: *Build) !void {
     const bionic = b.dependency("bionic", .{}).path(".");
     const lib = try androidLibrary(b, game, ray.path(b, "src"), bionic, abi, optimize);
     b.step("native", "Build just the Android .so").dependOn(&b.addInstallArtifact(lib, .{}).step);
-    b.installArtifact(lib);
+    const apk = packageApk(b, lib, game.path("."), ray, bionic, abi);
+    const copy = b.addInstallFile(apk, name ++ ".apk");
+    b.getInstallStep().dependOn(&copy.step);
+    b.step("apk", "Assemble and sign the APK").dependOn(&copy.step);
 
     // Recheck the local game tree against the same pin used by Zig on download.
     const sources = Build.Step.Run.create(b, "Verify GABRIEL package hash");
@@ -24,6 +28,16 @@ pub fn build(b: *Build) !void {
     sources.expectStdOutEqual(b.fmt("{s}\n", .{game.builder.pkg_hash}));
     lib.step.dependOn(&sources.step);
     b.step("check-sources", "Verify the pinned GABRIEL package").dependOn(&sources.step);
+
+    const verify = b.addSystemCommand(&.{ "sh", "tools/check-apk.sh" });
+    verify.addFileArg(apk);
+    b.step("check-apk", "Check APK contents, ELF dependencies and entry point").dependOn(&verify.step);
+
+    const install = b.addSystemCommand(&.{ "adb", "install", "-r" });
+    install.addFileArg(apk);
+    const launch = b.addSystemCommand(&.{ "adb", "shell", "am", "start", "-n", package ++ "/android.app.NativeActivity" });
+    launch.step.dependOn(&install.step);
+    b.step("android-run", "Install and launch through adb").dependOn(&launch.step);
 
     try hostTests(b, game, ray.path(b, "src"), &sources.step);
 }
@@ -144,4 +158,39 @@ fn androidLibrary(b: *Build, game: *Build.Dependency, ray: Path, bionic: Path, a
     for ([_][]const u8{ "android", "log", "EGL", "GLESv2", "OpenSLES", "dl", "m" }) |sys|
         mod.linkSystemLibrary(sys, .{ .use_pkg_config = .no });
     return lib;
+}
+
+fn packageApk(b: *Build, lib: *Build.Step.Compile, game: Path, ray: Path, bionic: Path, abi: Abi) Path {
+    const dex = b.dependency("forgedex", .{}).path(".");
+    const sign = b.dependency("apksign", .{}).path(".");
+    const signer = b.addExecutable(.{ .name = "apksign", .root_module = b.createModule(.{
+        .root_source_file = sign.path(b, "src/main.zig"),
+        .target = b.graph.host,
+        .optimize = .safe,
+    }) });
+    const pack = b.addSystemCommand(&.{ "sh", "tools/package.sh" });
+    if (b.findProgram(.{ .names = &.{"fasmg"} })) |asm_path| {
+        pack.addArg(asm_path);
+    } else {
+        const src = b.dependency("fasmg", .{}).path(".");
+        const fasm = b.findProgramLazy(.{ .names = &.{"fasm"} });
+        const assemble = Build.Step.Run.create(b, "Bootstrap fasmg from source");
+        assemble.addFileArg(fasm);
+        assemble.addArgs(&.{ "-m", "65536" });
+        assemble.addFileArg(src.path(b, "core/source/linux/x64/fasmg.asm"));
+        const exe = assemble.addOutputFileArg("fasmg");
+        const chmod = b.addSystemCommand(&.{ "chmod", "+x" });
+        chmod.addFileArg(exe);
+        pack.step.dependOn(&chmod.step);
+        pack.addFileArg(exe);
+    }
+    pack.addDirectoryArg(dex);
+    pack.addDirectoryArg(bionic);
+    pack.addArtifactArg(signer);
+    pack.addArtifactArg(lib);
+    pack.addArgs(&.{ if (abi == .arm64) "arm64-v8a" else "x86_64", sdk, package, name });
+    pack.has_side_effects = true;
+    const apk = pack.addOutputFileArg(name ++ ".apk");
+    for ([_]Path{ game, ray }) |tree| pack.addDirectoryArg(tree);
+    return apk;
 }

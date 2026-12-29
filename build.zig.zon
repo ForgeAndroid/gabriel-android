@@ -12,6 +12,18 @@
             .url = "https://github.com/ForgeAndroid/zig-bionic/archive/dbf800406ee540033c23afb840c79ba105fa5f4a.tar.gz",
             .hash = "bionic-0.1.0-jdu72_03qgDE6lV1FFLzqw7VdBk1SC8x2T7yV82Us0nn",
         },
+        .forgedex = .{
+            .url = "https://github.com/ForgeAndroid/forgedex/archive/bfdcc9d7f8417d22306fde1dcf99541606c90cf1.tar.gz",
+            .hash = "N-V-__8AAPEAJQBm6LKPsInIalf69HfjLwU-Ej-NuNETKgnT",
+        },
+        .apksign = .{
+            .url = "https://github.com/ForgeAndroid/apksign/archive/2119744ec5f42a293e684c1c7cab040d21f018b8.tar.gz",
+            .hash = "N-V-__8AABEcAQAnhMxzG7dxEF9HEAtfJh4GKWYUCNU9Mu4T",
+        },
+        .fasmg = .{
+            .url = "https://github.com/tgrysztar/fasmg/archive/e6113304d59c9345176ba20c88956ec5ae6c5b65.tar.gz",
+            .hash = "N-V-__8AALpfPAAqO9ZXMpFx8kF-dEICoFzU4dDtb9EVpp2d",
+        },
     },
-    .paths = .{ "build.zig", "build.zig.zon", "android", "LICENSE" },
+    .paths = .{ "build.zig", "build.zig.zon", "android", "tools", "LICENSE", "NOTICE" },
 }

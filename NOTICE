@@ -1,0 +1,10 @@
+GABRIEL 2.1.0 is copyright (c) 2026 BFG508, distributed under the MIT license.
+This independent Android build compiles the original game and Android
+sources, including the soundtrack and sound effects, without modification.
+The launcher icon belongs to this wrapper.
+
+The APK includes the upstream GABRIEL and raylib 5.5 license texts in
+assets/licenses. Android native app glue comes from Android NDK r27c.
+See android/glue/NOTICE and android/glue/LICENSE-2.0.txt.
+Startup code from ForgeAndroid/zig-bionic is derived from Bionic.
+Startup notices are included in the APK.
